@@ -42,3 +42,8 @@ Replay the lidar_odo.bag, then record the data:
 ```
 ./install/lib/ros_ethernet_adapter/anavs_ros_ethernet_server rosslam2padfeeder --source_id 1 --port 6001 --ros_topic_name /Odometry  --writeToFile ./lidar.ubx --fuse_type 1
 ```
+if the LiDAR odometry is not synchronized, then run
+```
+rosparam set use_sim_time true
+rosbag play NAME_OF_BAG.bag --clock
+```
