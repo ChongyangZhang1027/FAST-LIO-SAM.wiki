@@ -40,10 +40,36 @@ rosbag record /Odometry -o lidar_odo.bag
 ```
 Replay the lidar_odo.bag, then record the data:
 ```
-./install/lib/ros_ethernet_adapter/anavs_ros_ethernet_server rosslam2padfeeder --source_id 1 --port 6001 --ros_topic_name /Odometry  --writeToFile ./lidar.ubx --fuse_type 1
+./install/lib/ros_ethernet_adapter/anavs_ros_ethernet_server rosslam2padfeeder --source_id 1 --port 6001 --ros_topic_name /Odometry  --writeToFile ./lidar.ubx --fuse_type rel_pose --world_frame_id 0 --gps_week 2311
 ```
 if the LiDAR odometry is not synchronized, then run
 ```
 rosparam set use_sim_time true
 rosbag play NAME_OF_BAG.bag --clock
+```
+
+# Run ouster-ros
+
+```
+docker run -it --network=host cb0a59877ddb roslaunch ouster_ros replay.launch timestamp_mode:=TIME_FROM_ROS_TIME
+```
+
+# Run solution converter
+
+```
+./BinSolutionConverter -in ./solution.bin -out ./solution.csv
+```
+filter the solution
+
+output all solutions after the RTK position get fixed for the first time
+```
+python filter_csv_res_code.py --ifile input.csv --ofile output.csv
+```
+output solution with RTK position fixed (trajectory may not be continuous)
+```
+python filter_csv_res_code.py -f --ifile input.csv --ofile output.csv
+```
+output solution with RTK position and attitude fixed
+```
+python filter_csv_res_code.py -f -a --ifile input.csv --ofile output.csv
 ```
